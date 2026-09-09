@@ -1,24 +1,22 @@
-//
-//  ContentView.swift
-//  Mei
-//
-//  Created by Guru Sourabh on 08/09/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
-    }
-}
+    @Environment(HealthKitService.self) private var healthKit
+    @Environment(SettingsViewModel.self) private var settings
+    @Environment(ChatViewModel.self) private var chat
 
-#Preview {
-    ContentView()
+    var body: some View {
+        TabView {
+            ChatView()
+                .tabItem { Label("Coach", systemImage: "bubble.left.and.bubble.right.fill") }
+            DashboardView()
+                .tabItem { Label("Health", systemImage: "heart.fill") }
+            SettingsView()
+                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+        }
+        .tint(.teal)
+        .task {
+            await healthKit.requestAuthorization()
+        }
+    }
 }
